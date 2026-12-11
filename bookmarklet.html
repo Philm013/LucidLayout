@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Bookmarklet Installer &amp; Live Sandbox - LucidLayout</title>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      --bg: #0f172a;
+      --surface: #1a2335;
+      --surface-alt: #222e45;
+      --text: #eef2ff;
+      --muted: #a8b6d1;
+      --border: #5b6f91;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-ink: #07131f;
+      --focus: #7dd3fc;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+
+        --bg: #f8fafc;
+        --surface: #fff;
+        --surface-alt: #eef2f7;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #64748b;
+        --accent: #0369a1;
+        --accent-hover: #075985;
+        --accent-ink: #fff;
+        --focus: #0284c7;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --border: currentcolor;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 12px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      border-radius: 6px;
+      text-decoration: underline;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px clamp(16px, 4vw, 44px);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-link {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .nav-link:hover {
+      background: var(--surface-alt);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 44px) 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="url"],
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .install-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--border);
+      background: var(--bg);
+    }
+
+    .bookmarklet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: grab;
+    }
+
+    .bookmarklet-pill:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .status-line {
+      font-size: 13.5px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-board {
+      position: relative;
+      min-height: 380px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background:
+        radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 22px 22px,
+        var(--bg);
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .sim-empty {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 120px;
+      font-size: 14px;
+    }
+
+    .sim-stage {
+      position: relative;
+      margin: 0 auto;
+      min-width: 200px;
+      min-height: 200px;
+    }
+
+    .sim-block {
+      position: absolute;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sim-block img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    .sim-label {
+      position: absolute;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 44px) 32px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>LucidLayout In-Board Bookmarklet</h1>
+        <p class="subtitle">Slim floating PDF, folder, and image grid widget that pastes directly onto your Lucid board</p>
+      </div>
+      <nav aria-label="Tool navigation">
+        <a class="nav-link" href="./index.html">Open Full LucidLayout Editor</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="card" aria-labelledby="install-heading">
+      <h2 id="install-heading">1. Configure &amp; Install Bookmarklet</h2>
+      <p class="muted">
+        Host <code>js/lucid-bookmarklet.js</code> on GitHub Pages, set its HTTPS URL below, and drag the bookmarklet button to your browser's Bookmarks Bar.
+      </p>
+
+      <div class="field">
+        <label for="scriptUrlInput">Hosted widget script URL (HTTPS)</label>
+        <input id="scriptUrlInput" type="url" autocomplete="url">
+      </div>
+
+      <div class="install-row">
+        <a id="bookmarkletLink" class="bookmarklet-pill" href="#install-heading">
+          <span aria-hidden="true">⚡</span>
+          <span>LucidLayout Grid</span>
+        </a>
+        <span>Drag <strong>LucidLayout Grid</strong> to your Bookmarks Bar (or copy the bookmarklet code below).</span>
+      </div>
+
+      <div class="field">
+        <label for="bookmarkletCode">Bookmarklet code (for manual bookmark creation)</label>
+        <textarea id="bookmarkletCode" rows="3" readonly></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="copyCodeBtn" type="button" class="btn btn-primary">Copy Bookmarklet Code</button>
+        <div id="installStatus" class="status-line" role="status" aria-live="polite"></div>
+      </div>
+
+      <h3>How to use inside Lucidchart or Lucidspark</h3>
+      <ol class="steps-list">
+        <li>Open any editable Lucidchart or Lucidspark board and click once on the canvas.</li>
+        <li>Click <strong>LucidLayout Grid</strong> in your Bookmarks Bar to open the floating widget.</li>
+        <li>Drop or choose a <strong>PDF / Doc</strong>, <strong>Folder</strong>, or <strong>Images</strong>, and adjust rows, columns, gaps, or 2-column spread links.</li>
+        <li>Paste <strong>in chunks</strong>, <strong>one by one</strong> (auto-feed or step-by-step), or <strong>all at once</strong> directly onto the board.</li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="sandbox-heading">
+      <div class="header-inner">
+        <div>
+          <h2 id="sandbox-heading">2. Live Widget &amp; Direct-Paste Sandbox</h2>
+          <p class="muted">Test the floating widget and watch chunk-by-chunk direct board pastes render below.</p>
+        </div>
+        <div class="btn-row">
+          <button id="launchDemoBtn" type="button" class="btn btn-primary" aria-haspopup="dialog">Launch Floating Widget</button>
+          <button id="clearBoardBtn" type="button" class="btn">Clear Simulated Board</button>
+        </div>
+      </div>
+
+      <div id="boardStatus" class="status-line" role="status" aria-live="polite">Simulated Lucid board ready — 0 blocks pasted.</div>
+
+      <div id="simulatedBoard" class="sim-board" tabindex="0" aria-label="Simulated Lucid board paste target">
+        <p id="simEmpty" class="sim-empty">Launch the floating widget, load images or a PDF, and click Paste to see blocks appear here.</p>
+        <div id="simStage" class="sim-stage" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>LucidLayout Bookmarklet — runs client-side in your browser with no external server uploads.</p>
+  </footer>
+
+  <script>
+(() => {
+  const DEFAULT_GH_PAGES_URL = 'https://philm013.github.io/LucidLayout/js/lucid-bookmarklet.js';
+  const scriptUrlInput = document.getElementById('scriptUrlInput');
+  const bookmarkletLink = document.getElementById('bookmarkletLink');
+  const bookmarkletCode = document.getElementById('bookmarkletCode');
+  const copyCodeBtn = document.getElementById('copyCodeBtn');
+  const installStatus = document.getElementById('installStatus');
+  const launchDemoBtn = document.getElementById('launchDemoBtn');
+  const clearBoardBtn = document.getElementById('clearBoardBtn');
+  const simulatedBoard = document.getElementById('simulatedBoard');
+  const simEmpty = document.getElementById('simEmpty');
+  const simStage = document.getElementById('simStage');
+  const boardStatus = document.getElementById('boardStatus');
+
+  function inferHostedScriptUrl() {
+    if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+      return new URL('./js/lucid-bookmarklet.js', window.location.href).href;
+    }
+    return DEFAULT_GH_PAGES_URL;
+  }
+
+  function buildBookmarkletHref(url) {
+    const safeUrl = String(url || '').trim() || DEFAULT_GH_PAGES_URL;
+    const encoded = JSON.stringify(safeUrl);
+    return `javascript:(()=>{if(window.__lucidLayoutWidget){window.__lucidLayoutWidget.toggle();return;}const s=document.createElement('script');s.src=${encoded}+'?v='+Math.floor(Date.now()/36e5);s.onerror=()=>alert('Could not load LucidLayout widget script.');document.head.appendChild(s);})();`;
+  }
+
+  function refreshBookmarklet() {
+    const href = buildBookmarkletHref(scriptUrlInput.value);
+    bookmarkletLink.setAttribute('href', href);
+    bookmarkletCode.value = href;
+  }
+
+  scriptUrlInput.value = inferHostedScriptUrl();
+  refreshBookmarklet();
+  scriptUrlInput.addEventListener('input', refreshBookmarklet);
+
+  bookmarkletLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    launchLocalWidget();
+    installStatus.textContent = 'Tip: Drag this button to your Bookmarks Bar to use it inside Lucid.';
+  });
+
+  copyCodeBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bookmarkletCode.value);
+      installStatus.textContent = 'Copied bookmarklet code to clipboard.';
+    } catch {
+      bookmarkletCode.select();
+      installStatus.textContent = 'Selected bookmarklet code — press Ctrl+C to copy.';
+    }
+  });
+
+  function launchLocalWidget() {
+    simulatedBoard.focus({ preventScroll: true });
+    if (window.__lucidLayoutWidget) {
+      window.__lucidLayoutWidget.open();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = './js/lucid-bookmarklet.js';
+    document.head.appendChild(s);
+  }
+
+  launchDemoBtn.addEventListener('click', launchLocalWidget);
+
+  // Simulated Lucid board paste receiver
+  let pastedBlocks = [];
+
+  function renderSimulatedBoard() {
+    if (!pastedBlocks.length) {
+      simEmpty.hidden = false;
+      simStage.hidden = true;
+      simStage.innerHTML = '';
+      boardStatus.textContent = 'Simulated Lucid board ready — 0 blocks pasted.';
+      return;
+    }
+
+    simEmpty.hidden = true;
+    simStage.hidden = false;
+    simStage.innerHTML = '';
+
+    // Scale Lucid internal units (~10x px) down for comfortable sandbox viewing
+    const VIEW_SCALE = 0.085;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+
+    for (const blk of pastedBlocks) {
+      minX = Math.min(minX, blk.relX);
+      minY = Math.min(minY, blk.relY);
+      maxX = Math.max(maxX, blk.relX + blk.w);
+      maxY = Math.max(maxY, blk.relY + blk.h);
+    }
+
+    const stageW = Math.max(240, Math.ceil((maxX - minX) * VIEW_SCALE) + 24);
+    const stageH = Math.max(180, Math.ceil((maxY - minY) * VIEW_SCALE) + 24);
+    simStage.style.width = `${stageW}px`;
+    simStage.style.height = `${stageH}px`;
+
+    for (const blk of pastedBlocks) {
+      const left = Math.round((blk.relX - minX) * VIEW_SCALE) + 12;
+      const top = Math.round((blk.relY - minY) * VIEW_SCALE) + 12;
+      const width = Math.max(18, Math.round(blk.w * VIEW_SCALE));
+      const height = Math.max(14, Math.round(blk.h * VIEW_SCALE));
+
+      if (blk.type === 'image') {
+        const div = document.createElement('div');
+        div.className = 'sim-block';
+        div.style.left = `${left}px`;
+        div.style.top = `${top}px`;
+        div.style.width = `${width}px`;
+        div.style.height = `${height}px`;
+        if (blk.outline) div.style.border = '1px solid #000000';
+        const img = document.createElement('img');
+        img.src = blk.url;
+        img.alt = 'Pasted Lucid image block';
+        div.appendChild(img);
+        simStage.appendChild(div);
+      } else if (blk.type === 'text') {
+        const lbl = document.createElement('div');
+        lbl.className = 'sim-label';
+        lbl.style.left = `${left}px`;
+        lbl.style.top = `${top}px`;
+        lbl.style.width = `${width}px`;
+        lbl.style.height = `${Math.max(16, height)}px`;
+        lbl.style.justifyContent = blk.align === 'left' ? 'flex-start' : (blk.align === 'right' ? 'flex-end' : 'center');
+        lbl.textContent = blk.text;
+        simStage.appendChild(lbl);
+      }
+    }
+  }
+
+  document.addEventListener('paste', (e) => {
+    const html = e.clipboardData?.getData('text/html') || '';
+    if (!html.includes('application/vnd.lucid.chart.objects')) return;
+
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const span = doc.querySelector('[data-lucid-type="application/vnd.lucid.chart.objects"]');
+    if (!span) return;
+
+    const raw = span.getAttribute('data-lucid-content');
+    if (!raw) return;
+
+    e.preventDefault();
+    try {
+      const payload = JSON.parse(raw);
+      const baseX = Number(payload.Base?.x) || 0;
+      const baseY = Number(payload.Base?.y) || 0;
+      let addedImages = 0;
+
+      for (const obj of payload.Objects || []) {
+        const cls = obj?.Action?.Class;
+        const props = obj?.Action?.Properties;
+        const bb = props?.BoundingBox;
+        if (!bb) continue;
+
+        if (cls === 'UserImage2Block') {
+          pastedBlocks.push({
+            type: 'image',
+            relX: bb.x - baseX,
+            relY: bb.y - baseY,
+            w: bb.w,
+            h: bb.h,
+            url: props.ImageFillProps?.url || props.FillColor?.url || '',
+            outline: Number(props.LineWidth) > 0
+          });
+          addedImages += 1;
+        } else if (cls === 'DefaultTextBlockNew') {
+          pastedBlocks.push({
+            type: 'text',
+            relX: bb.x - baseX,
+            relY: bb.y - baseY,
+            w: bb.w,
+            h: bb.h,
+            text: props.Text?.t || '',
+            align: props.TextAlign || 'center'
+          });
+        }
+      }
+
+      renderSimulatedBoard();
+      const totalImages = pastedBlocks.filter((b) => b.type === 'image').length;
+      boardStatus.textContent = `Simulated Lucid board intercepted paste: +${addedImages} image block${addedImages === 1 ? '' : 's'} (${totalImages} total on board).`;
+    } catch (err) {
+      boardStatus.textContent = `Error parsing Lucid paste payload: ${err.message}`;
+    }
+  });
+
+  clearBoardBtn.addEventListener('click', () => {
+    pastedBlocks = [];
+    renderSimulatedBoard();
+  });
+})();
+  </script>
+</body>
+</html>
